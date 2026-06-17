@@ -137,6 +137,8 @@
   .ink-img { object-fit: cover; opacity: 0.85; }
 
   /* Story gallery */
+  /* keep story overflow visible (so dragged photos aren't clipped) even as an ink-host */
+  #story.ink-host { overflow: visible; }
   .story-grid {
     position: absolute; inset: 0; top: 120px; height: 320px; z-index: -1; pointer-events: none; opacity: 0.16;
     background-image:
@@ -423,7 +425,7 @@
     <div class="max-w-[1180px] mx-auto px-5 sm:px-8 relative">
       <p class="eyebrow text-cyan text-[11px] sm:text-xs text-center mb-4">A journey through visual stories</p>
       <h2 class="h-display text-4xl sm:text-6xl font-semibold text-fg text-center">Welcome to my <span class="text-cyan">story</span></h2>
-      <p class="body-copy text-muted text-sm text-center mt-4 max-w-md mx-auto">Moments from the road, the people, and the places that shaped the journey. Drag a photo around — they're yours to play with.</p>
+      <p class="body-copy text-muted text-sm text-center mt-4 max-w-md mx-auto">Just my journey from 2017 to now — the people, the places, and the detours in between. Drag a photo around to explore.</p>
       <div id="storyStage" class="relative mx-auto mt-14" style="height: clamp(290px, 46vw, 380px); max-width: 1000px;"></div>
       <div class="flex justify-center mt-4">
         <button id="storyViewAll" type="button" class="btn btn-ghost rounded-full px-6 py-3 text-sm font-medium">View all stories</button>
@@ -1171,7 +1173,7 @@
       function play() {
         if (!started && !build()) return;
         if (ctx.state === 'suspended') ctx.resume();
-        const pr = audio.play(); if (pr && pr.catch) pr.catch(() => {});
+        const pr = audio.play(); if (pr && pr.catch) pr.catch(() => { armGesture(); });
         orbiting = true; orbit();
         fade(vol, 2.2);
         playing = true; btn.classList.add('playing');
@@ -1198,16 +1200,19 @@
         }
       });
 
-      // Default to ON (unless the visitor turned it off). Browsers block audio until a
-      // user gesture, so arm the first interaction to begin playback automatically.
-      function arm() {
+      // Resumes audio the first time the visitor interacts — browsers block real autoplay
+      // (audio with sound) until a user gesture, so this is the closest to "on by default".
+      function armGesture() {
         const once = () => {
           ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.removeEventListener(ev, once));
-          if (!playing) play();
+          if (playing && ctx) { ctx.resume(); const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
         };
         ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, once));
       }
-      try { if (localStorage.getItem(KEY) !== 'off') arm(); } catch (e) { arm(); }
+
+      // Sound is ON by default (unless the visitor previously turned it off): flip the UI on
+      // and attempt playback now; if the browser blocks it, the first interaction starts it.
+      try { if (localStorage.getItem(KEY) !== 'off') play(); } catch (e) { play(); }
     })();
   </script>
 
@@ -1222,6 +1227,7 @@
       const CFG = [
         { id: 'top',        image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1600&q=80&auto=format&fit=crop', mask: [7, 10, 18] },
         { id: 'about',      images: ['https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=1100&q=75&auto=format&fit=crop', 'https://images.unsplash.com/photo-1517090504586-fde19ea6066f?w=1100&q=75&auto=format&fit=crop'], mask: [7, 10, 18], opacity: 0.42 },
+        { id: 'story',      image: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1600&q=80&auto=format&fit=crop', mask: [7, 10, 18], opacity: 0.5 },
         { id: 'experience', image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1600&q=80&auto=format&fit=crop', mask: [7, 10, 18] },
         { id: 'projects',   image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1600&q=80&auto=format&fit=crop', mask: [9, 13, 20] },
         { id: 'skills',     image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1600&q=80&auto=format&fit=crop', mask: [7, 10, 18] },
