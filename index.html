@@ -92,6 +92,12 @@
   #bgmBars i:nth-child(4) { animation-delay: 0.54s; }
   @keyframes eq { 0%, 100% { height: 30%; } 50% { height: 100%; } }
   @media (prefers-reduced-motion: reduce) { #bgmToggle.playing #bgmBars i { animation: none; height: 65%; } }
+
+  /* Volume slider */
+  #bgmVol { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.18); cursor: pointer; }
+  #bgmVol::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 13px; height: 13px; border-radius: 50%; background: #35E0C4; border: 2px solid #070A12; box-shadow: 0 0 0 1px rgba(53,224,196,0.5); }
+  #bgmVol::-moz-range-thumb { width: 13px; height: 13px; border: 2px solid #070A12; border-radius: 50%; background: #35E0C4; }
+  #bgmVol:focus-visible { outline: 2px solid #35E0C4; outline-offset: 3px; }
   .btn-primary {
     background: linear-gradient(180deg, #4cead0, #2bc7ad);
     color: #04130F;
@@ -124,6 +130,11 @@
   .meter > i { display:block; height:100%; width:0%; background: linear-gradient(90deg,#35E0C4,#FFB454); transition: width 0.15s linear; }
 
   canvas { display: block; }
+
+  /* Ink-reveal layers (one set injected per section) */
+  .ink-host { position: relative; overflow: hidden; isolation: isolate; }
+  .ink-img, .ink-ink { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  .ink-img { object-fit: cover; opacity: 0.85; }
 
   ::selection { background: rgba(53,224,196,0.3); color: #fff; }
 
@@ -193,6 +204,7 @@
           <span class="hidden sm:block text-sm tracking-tight text-fg/90 font-medium">Aeshwanth Venkidesh</span>
         </a>
         <nav class="hidden md:flex items-center gap-7 text-sm text-muted">
+          <a href="#about" class="link-u">About</a>
           <a href="#loop" class="link-u">The Loop</a>
           <a href="#experience" class="link-u">Experience</a>
           <a href="#projects" class="link-u">Work</a>
@@ -208,14 +220,13 @@
 
   <!-- ===== Hero ===== -->
   <section id="top" class="relative min-h-[100svh] flex items-center overflow-hidden">
-    <img id="heroImg" src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1600&q=80&auto=format&fit=crop" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover pointer-events-none" style="opacity:0.92" />
-    <canvas id="inkCanvas" class="absolute inset-0 w-full h-full" aria-hidden="true"></canvas>
+    <!-- ink-reveal image + canvas are injected here by the InkReveal module -->
     <canvas id="heroCanvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
     <div class="absolute inset-0 pointer-events-none" style="background:
       radial-gradient(60% 70% at 12% 8%, rgba(53,224,196,0.10), transparent 60%),
       radial-gradient(50% 60% at 96% 4%, rgba(255,180,84,0.06), transparent 58%),
-      linear-gradient(180deg, rgba(7,10,18,0) 38%, rgba(7,10,18,0.72) 78%, #070A12 100%),
-      linear-gradient(90deg, rgba(7,10,18,0.9) 0%, rgba(7,10,18,0.5) 45%, rgba(7,10,18,0.12) 100%);"></div>
+      linear-gradient(180deg, rgba(7,10,18,0) 42%, rgba(7,10,18,0.6) 80%, #070A12 100%),
+      linear-gradient(90deg, rgba(7,10,18,0.85) 0%, rgba(7,10,18,0.34) 44%, rgba(7,10,18,0) 100%);"></div>
 
     <div class="relative max-w-[1180px] mx-auto px-5 sm:px-8 w-full pt-28">
       <div class="max-w-3xl">
@@ -228,8 +239,8 @@
         <p class="body-copy text-muted text-base sm:text-lg mt-7 max-w-xl reveal" style="transition-delay:.12s">
           A data analyst working with machine learning and LLMs every day. I'm
           transitioning into Gen&nbsp;AI engineering — one of tech's fastest-growing
-          fields — building self-correcting bug-fix loops, data-quality harnesses,
-          and LLM-powered tools in Python.
+          fields — building interesting AI projects and learning something new in
+          Python, pretty much daily.
         </p>
         <div class="flex flex-wrap items-center gap-3 mt-9 reveal" style="transition-delay:.18s">
           <a href="#projects" class="btn btn-primary rounded-full px-6 py-3 text-sm font-semibold">View the work</a>
@@ -319,6 +330,56 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ===== About ===== -->
+  <section id="about" class="relative max-w-[1180px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
+    <div class="reveal mb-14">
+      <p class="eyebrow text-cyan text-[11px] sm:text-xs mb-4">01 — About me</p>
+      <h2 class="h-display text-4xl sm:text-5xl font-semibold text-fg max-w-2xl">From Chennai to Toronto — chasing a dream in tech.</h2>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <!-- narrative -->
+      <div class="reveal lg:col-span-7 space-y-5 body-copy text-[15.5px] text-muted">
+        <p>I'm a data-driven individual from <span class="text-fg">Chennai, India</span>, with a deep curiosity for how technology works. I did my bachelor's in Electronics &amp; Communication, but it was my <span class="text-fg">final-year projects in machine learning and deep learning</span> that truly hooked me — that's the moment I knew I wanted to build with data and AI for a living.</p>
+        <p>So I chased it. I moved across the world to pursue my <span class="text-fg">master's in Analytics at Northeastern University in Toronto</span> — a leap that took focus, savings, and a lot of grit, and one I'd make again in a heartbeat. Chasing that dream taught me more than any single course did.</p>
+        <p>Now I'm pouring that same energy into <span class="text-fg">Gen AI engineering</span>. Agents, LLMs, and autonomous systems are the most exciting frontier in tech right now, and it's exactly where my curiosity keeps pulling me. I genuinely love this work — I'm tinkering with interesting AI projects or learning something new almost every single day.</p>
+        <p>Away from the keyboard, my two constants are <span class="text-fg">coding</span> and <span class="text-fg">travelling</span> — I love building things for the fun of it, and I love seeing new places and understanding how the world fits together. Both feed the same instinct: stay curious, keep exploring.</p>
+
+        <blockquote class="!mt-8 border-l-2 border-cyan/60 pl-5 text-fg text-lg sm:text-xl h-display leading-snug">
+          “Hire me and you get someone genuinely obsessed with getting better — motivated, focused, and learning something new every day to keep up. I don't just keep pace with this field; I chase it.”
+        </blockquote>
+      </div>
+
+      <!-- quick facts -->
+      <aside class="reveal lg:col-span-5 card rounded-2xl p-6 sm:p-7" style="transition-delay:.06s">
+        <h3 class="tag text-[11px] uppercase tracking-wider text-amber mb-5">A few things about me</h3>
+        <dl class="divide-y divide-line">
+          <div class="flex items-center justify-between py-3.5">
+            <dt class="text-muted text-sm">Home base</dt>
+            <dd class="text-fg text-sm font-medium">Chennai → Toronto</dd>
+          </div>
+          <div class="flex items-center justify-between py-3.5">
+            <dt class="text-muted text-sm">Right now</dt>
+            <dd class="text-fg text-sm font-medium">Transitioning into Gen AI</dd>
+          </div>
+          <div class="flex items-center justify-between py-3.5">
+            <dt class="text-muted text-sm">Learning</dt>
+            <dd class="text-fg text-sm font-medium">Something new, daily</dd>
+          </div>
+          <div class="flex items-center justify-between py-3.5">
+            <dt class="text-muted text-sm">Loves</dt>
+            <dd class="text-fg text-sm font-medium">Coding &amp; travelling</dd>
+          </div>
+          <div class="flex items-center justify-between py-3.5">
+            <dt class="text-muted text-sm">Superpower</dt>
+            <dd class="text-cyan text-sm font-medium">Turning data into decisions</dd>
+          </div>
+        </dl>
+        <a href="#contact" class="btn btn-primary rounded-full px-5 py-2.5 text-sm font-semibold mt-6 inline-block">Let's talk →</a>
+      </aside>
     </div>
   </section>
 
@@ -542,13 +603,23 @@
     </div>
   </section>
 
-  <!-- ===== Ambient sound toggle ===== -->
-  <button id="bgmToggle" type="button" aria-pressed="false" aria-label="Toggle ambient sound"
-    class="fixed z-40 bottom-5 left-5 flex items-center gap-2.5 rounded-full border border-line pl-3.5 pr-4 py-2.5 text-[11px] tag uppercase tracking-wider text-muted hover:text-fg transition-colors backdrop-blur-md"
-    style="background: rgba(10,14,22,0.7);">
-    <span id="bgmBars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span id="bgmLabel">Sound off</span>
-  </button>
+  <!-- ===== Ambient sound dock (toggle + hover volume) ===== -->
+  <div id="bgmDock" class="group fixed z-40 bottom-5 left-5 flex items-center gap-2">
+    <button id="bgmToggle" type="button" aria-pressed="false" aria-label="Toggle ambient sound"
+      class="flex items-center gap-2.5 rounded-full border border-line pl-3.5 pr-4 py-2.5 text-[11px] tag uppercase tracking-wider text-muted hover:text-fg transition-colors backdrop-blur-md"
+      style="background: rgba(10,14,22,0.7);">
+      <span id="bgmBars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span id="bgmLabel">Sound off</span>
+    </button>
+    <div class="flex items-center gap-2 rounded-full border border-line py-2.5 px-3.5 backdrop-blur-md transition-all duration-300 ease-out
+                opacity-0 -translate-x-2 pointer-events-none
+                group-hover:opacity-100 group-hover:translate-x-0 group-hover:pointer-events-auto
+                focus-within:opacity-100 focus-within:translate-x-0 focus-within:pointer-events-auto"
+         style="background: rgba(10,14,22,0.7);">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8893A7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+      <input id="bgmVol" type="range" min="0" max="100" value="72" class="w-24" aria-label="Music volume" />
+    </div>
+  </div>
 
   <!-- ===== Contact dialog ===== -->
   <div id="contactModal" class="modal-overlay">
@@ -961,9 +1032,14 @@
     (function () {
       const btn = document.getElementById('bgmToggle');
       const label = document.getElementById('bgmLabel');
-      const KEY = 'bgm-pref';
+      const volEl = document.getElementById('bgmVol');
+      const KEY = 'bgm-pref', VOLKEY = 'bgm-vol';
       const TRACK = 'nynagaram.mp3';
       let ctx, master, audio, panner, started = false, playing = false, orbiting = false;
+
+      let vol = 0.72;
+      try { const sv = localStorage.getItem(VOLKEY); if (sv !== null) vol = Math.min(1, Math.max(0, Number(sv))); } catch (e) {}
+      if (volEl) volEl.value = String(Math.round(vol * 100));
 
       // Procedural reverb impulse — gives an ambient "hall" without any external file.
       function makeImpulse(seconds, decay) {
@@ -1039,7 +1115,7 @@
         if (ctx.state === 'suspended') ctx.resume();
         const pr = audio.play(); if (pr && pr.catch) pr.catch(() => {});
         orbiting = true; orbit();
-        fade(0.72, 2.2);
+        fade(vol, 2.2);
         playing = true; btn.classList.add('playing');
         btn.setAttribute('aria-pressed', 'true'); label.textContent = 'Sound on';
         try { localStorage.setItem(KEY, 'on'); } catch (e) {}
@@ -1053,96 +1129,161 @@
       }
       btn.addEventListener('click', () => playing ? stop() : play());
 
-      // Restore an "on" preference on first interaction (autoplay needs a user gesture).
-      try {
-        if (localStorage.getItem(KEY) === 'on') {
-          const once = () => { play(); window.removeEventListener('pointerdown', once); };
-          window.addEventListener('pointerdown', once, { once: true });
+      // Live volume control (revealed on hover next to the sound button).
+      if (volEl) volEl.addEventListener('input', () => {
+        vol = Number(volEl.value) / 100;
+        try { localStorage.setItem(VOLKEY, String(vol)); } catch (e) {}
+        if (started && playing) {
+          const now = ctx.currentTime;
+          master.gain.cancelScheduledValues(now);
+          master.gain.setTargetAtTime(vol, now, 0.05);
         }
-      } catch (e) {}
+      });
+
+      // Default to ON (unless the visitor turned it off). Browsers block audio until a
+      // user gesture, so arm the first interaction to begin playback automatically.
+      function arm() {
+        const once = () => {
+          ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.removeEventListener(ev, once));
+          if (!playing) play();
+        };
+        ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, once));
+      }
+      try { if (localStorage.getItem(KEY) !== 'off') arm(); } catch (e) { arm(); }
     })();
   </script>
 
-  <!-- ===== Ink reveal over the hero (carves a dark mask to reveal the code image) ===== -->
+  <!-- ===== Ink reveal: every section gets its own image, carved away on hover ===== -->
+  <!-- (the signature Loop section is intentionally excluded) -->
   <script>
     (function () {
-      const section = document.getElementById('top');
-      const canvas = document.getElementById('inkCanvas');
-      const heroImg = document.getElementById('heroImg');
-      if (!section || !canvas) return;
-      const ctx = canvas.getContext('2d');
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const SEG = 36, WOB = [0.14, 0.08, 0.05], GIR = 0.2, GS = [0.97, 0.9, 0];
+      const insts = [];
 
-      const MASK = [7, 10, 18];          // matches the page ink so the hero looks solid until hovered
-      const BRUSH = 150, LIFE = 950, R0 = 12, RVARY = 0.45, STEP = 12, MAXST = 240, SEG = 36;
-      const WOB = [0.14, 0.08, 0.05], GIR = 0.2, GS = [0.96, 0.9, 0];
+      const CFG = [
+        { id: 'top',        image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1600&q=80&auto=format&fit=crop', mask: [7, 10, 18] },
+        { id: 'about',      image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1600&q=80&auto=format&fit=crop', mask: [7, 10, 18] },
+        { id: 'experience', image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1600&q=80&auto=format&fit=crop', mask: [7, 10, 18] },
+        { id: 'projects',   image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1600&q=80&auto=format&fit=crop', mask: [9, 13, 20] },
+        { id: 'skills',     image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1600&q=80&auto=format&fit=crop', mask: [7, 10, 18] },
+        { id: 'contact',    image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1600&q=80&auto=format&fit=crop', mask: [9, 13, 20] },
+      ];
 
-      let W = 0, H = 0, stamps = [], running = false, last = null;
+      function build(section, image, mask) {
+        const img = document.createElement('img');
+        img.className = 'ink-img'; img.alt = ''; img.setAttribute('aria-hidden', 'true');
+        const canvas = document.createElement('canvas');
+        canvas.className = 'ink-ink'; canvas.setAttribute('aria-hidden', 'true');
+        section.classList.add('ink-host');
+        section.insertBefore(canvas, section.firstChild);
+        section.insertBefore(img, section.firstChild);
+        img.src = image;
 
-      function fillMask() {
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.fillStyle = `rgb(${MASK[0]},${MASK[1]},${MASK[2]})`;
-        ctx.fillRect(0, 0, W, H);
+        const inst = {
+          section, canvas, ctx: canvas.getContext('2d'), mask,
+          W: 0, H: 0, stamps: [], last: null, visible: false,
+          introDone: false, intro: null,
+          brush: 200, life: 1350, r0: 12, rvary: 0.45, step: 11, maxst: 280,
+        };
+        inst.fill = function () {
+          inst.ctx.globalCompositeOperation = 'source-over';
+          inst.ctx.fillStyle = `rgb(${mask[0]},${mask[1]},${mask[2]})`;
+          inst.ctx.fillRect(0, 0, inst.W, inst.H);
+        };
+        inst.resize = function () {
+          const r = canvas.getBoundingClientRect();
+          inst.W = r.width; inst.H = r.height;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.round(inst.W * dpr));
+          canvas.height = Math.max(1, Math.round(inst.H * dpr));
+          inst.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          inst.fill();
+        };
+        if (!img.complete) img.addEventListener('load', inst.resize, { once: true });
+        inst.resize();
+        insts.push(inst);
+        return inst;
       }
-      function resize() {
-        const r = section.getBoundingClientRect();
-        W = r.width; H = r.height;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-        canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        fillMask();
-      }
-      function carve(x, y, r, seed, alpha) {
-        const g = ctx.createRadialGradient(x, y, r * GIR, x, y, r);
+
+      function carve(inst, x, y, r, seed, alpha) {
+        const c = inst.ctx;
+        const g = c.createRadialGradient(x, y, r * GIR, x, y, r);
         g.addColorStop(0, `rgba(0,0,0,${GS[0] * alpha})`);
         g.addColorStop(0.5, `rgba(0,0,0,${GS[1] * alpha})`);
         g.addColorStop(1, `rgba(0,0,0,${GS[2] * alpha})`);
-        ctx.fillStyle = g;
-        ctx.beginPath();
+        c.fillStyle = g; c.beginPath();
         for (let i = 0; i <= SEG; i++) {
           const a = (i / SEG) * Math.PI * 2;
           const wob = 0.78 + WOB[0] * Math.sin(a * 3 + seed) + WOB[1] * Math.sin(a * 5 + seed * 2.1) + WOB[2] * Math.sin(a * 7 + seed * 0.7);
           const px = x + Math.cos(a) * r * wob, py = y + Math.sin(a) * r * wob;
-          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+          i ? c.lineTo(px, py) : c.moveTo(px, py);
         }
-        ctx.closePath(); ctx.fill();
+        c.closePath(); c.fill();
       }
-      function add(x, y) {
-        if (stamps.length >= MAXST) stamps.shift();
-        stamps.push({ x, y, born: performance.now(), seed: Math.random() * Math.PI * 2, rmax: BRUSH * (1 - RVARY + Math.random() * RVARY) });
+      function add(inst, x, y) {
+        if (inst.stamps.length >= inst.maxst) inst.stamps.shift();
+        inst.stamps.push({ x, y, born: performance.now(), seed: Math.random() * Math.PI * 2, rmax: inst.brush * (1 - inst.rvary + Math.random() * inst.rvary) });
       }
-      function along(x, y) {
-        if (!last) { add(x, y); }
+      function along(inst, x, y) {
+        const last = inst.last;
+        if (!last) add(inst, x, y);
         else {
-          const dx = x - last.x, dy = y - last.y, dist = Math.hypot(dx, dy), steps = Math.max(1, Math.ceil(dist / STEP));
-          for (let i = 1; i <= steps; i++) add(last.x + dx * i / steps, last.y + dy * i / steps);
+          const dx = x - last.x, dy = y - last.y, d = Math.hypot(dx, dy), n = Math.max(1, Math.ceil(d / inst.step));
+          for (let i = 1; i <= n; i++) add(inst, last.x + dx * i / n, last.y + dy * i / n);
         }
-        last = { x, y };
+        inst.last = { x, y };
       }
-      function loop() {
-        const now = performance.now();
-        fillMask();
-        ctx.globalCompositeOperation = 'destination-out';
-        for (let i = stamps.length - 1; i >= 0; i--) {
-          const t = (now - stamps[i].born) / LIFE;
-          if (t >= 1) { stamps.splice(i, 1); continue; }
-          const ease = 1 - Math.pow(1 - t, 3);
-          const r = R0 + (stamps[i].rmax - R0) * ease;
-          carve(stamps[i].x, stamps[i].y, r, stamps[i].seed, 1 - t * t);
-        }
-        if (stamps.length) requestAnimationFrame(loop); else running = false;
-      }
-      function start() { if (!running) { running = true; requestAnimationFrame(loop); } }
-      function pos(e) { const r = section.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+      function posOf(inst, e) { const r = inst.canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 
-      if (!reduce) {
-        section.addEventListener('pointermove', (e) => { const p = pos(e); along(p.x, p.y); start(); }, { passive: true });
-        section.addEventListener('pointerleave', () => { last = null; });
+      // intro sweep — announces the effect the first time a section scrolls into view
+      function intro(inst) {
+        inst.introDone = true;
+        if (reduce) return;
+        inst.intro = { t0: performance.now(), dur: 1150 };
+        inst.last = null;
       }
-      let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 150); });
-      if (heroImg && !heroImg.complete) heroImg.addEventListener('load', resize, { once: true });
-      resize();
+      function stepIntro(inst, now) {
+        const p = (now - inst.intro.t0) / inst.intro.dur;
+        if (p >= 1) { inst.intro = null; inst.last = null; return; }
+        along(inst, p * inst.W, inst.H * (0.5 + 0.16 * Math.sin(p * Math.PI * 3)));
+      }
+      function render(inst) {
+        const now = performance.now();
+        if (inst.intro) stepIntro(inst, now);
+        if (!inst.stamps.length && !inst.intro) return;
+        inst.fill();
+        inst.ctx.globalCompositeOperation = 'destination-out';
+        for (let i = inst.stamps.length - 1; i >= 0; i--) {
+          const t = (now - inst.stamps[i].born) / inst.life;
+          if (t >= 1) { inst.stamps.splice(i, 1); continue; }
+          const ease = 1 - Math.pow(1 - t, 3);
+          const r = inst.r0 + (inst.stamps[i].rmax - inst.r0) * ease;
+          carve(inst, inst.stamps[i].x, inst.stamps[i].y, r, inst.stamps[i].seed, 1 - t * t);
+        }
+      }
+      function loop() { for (const inst of insts) if (inst.visible) render(inst); requestAnimationFrame(loop); }
+
+      CFG.forEach((cfg) => {
+        const section = document.getElementById(cfg.id);
+        if (!section) return;
+        const inst = build(section, cfg.image, cfg.mask);
+        section.addEventListener('pointermove', (e) => { const p = posOf(inst, e); along(inst, p.x, p.y); }, { passive: true });
+        section.addEventListener('pointerleave', () => { inst.last = null; });
+      });
+
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          const inst = insts.find((i) => i.section === en.target);
+          if (!inst) return;
+          inst.visible = en.isIntersecting;
+          if (en.isIntersecting && !inst.introDone) intro(inst);
+        });
+      }, { threshold: 0.32 });
+      insts.forEach((i) => io.observe(i.section));
+
+      let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => insts.forEach((i) => i.resize()), 160); });
+      requestAnimationFrame(loop);
     })();
   </script>
 </body>
