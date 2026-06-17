@@ -47,10 +47,10 @@ export default async function handler(req, res) {
         from: FROM_EMAIL,
         to: [TO_EMAIL],
         reply_to: email,
-        subject: `Freelance enquiry — ${name} (${type})`,
+        subject: `Portfolio enquiry — ${name} (${type})`,
         text:
-          `New freelance enquiry from your website\n\n` +
-          `Name: ${name}\nEmail: ${email}\nProject type: ${type}\n\n${message}`,
+          `New enquiry from your website\n\n` +
+          `Name: ${name}\nEmail: ${email}\nType of enquiry: ${type}\n\n${message}`,
       }),
     });
 

@@ -569,7 +569,7 @@
           <h2 class="h-display text-4xl sm:text-6xl font-semibold text-fg">Let's build<br />something that<br /><span class="text-cyan">ships itself.</span></h2>
           <p class="body-copy text-muted mt-6 max-w-md">Open to Gen AI engineering roles — and available for freelance work building LLM-powered apps, agents, and data pipelines. Start a project below, or drop me an email.</p>
           <div class="flex flex-wrap gap-3 mt-8">
-            <button type="button" data-contact-open class="btn btn-primary rounded-full px-6 py-3 text-sm font-semibold">Start a project</button>
+            <button type="button" data-contact-open class="btn btn-primary rounded-full px-6 py-3 text-sm font-semibold">Connect with me</button>
             <a href="mailto:aeshwanth.venkidesh@gmail.com" class="btn btn-ghost rounded-full px-6 py-3 text-sm font-medium">Email me</a>
             <a href="https://github.com/Alphaleader007" target="_blank" rel="noopener" class="btn btn-ghost rounded-full px-6 py-3 text-sm font-medium">GitHub ↗</a>
           </div>
@@ -630,9 +630,9 @@
 
       <!-- form view -->
       <div id="cmForm">
-        <p class="eyebrow text-cyan text-[11px] mb-3">Freelance enquiry</p>
-        <h3 id="cmTitle" class="h-display text-2xl font-semibold text-fg">Start a project</h3>
-        <p id="cmDesc" class="body-copy text-muted text-sm mt-2">Tell me about your project — agents, LLM apps, dashboards, or ML. I usually reply within 48 hours.</p>
+        <p class="eyebrow text-cyan text-[11px] mb-3">Let's connect</p>
+        <h3 id="cmTitle" class="h-display text-2xl font-semibold text-fg">Connect with me</h3>
+        <p id="cmDesc" class="body-copy text-muted text-sm mt-2">Want to work together, or just say hello? Drop me a note — I usually reply within 48 hours.</p>
 
         <form id="contactForm" class="space-y-4 mt-5" novalidate>
           <div>
@@ -644,12 +644,10 @@
             <input id="cf-email" type="email" required autocomplete="email" class="field mt-1.5" placeholder="you@company.com" />
           </div>
           <div>
-            <label for="cf-type" class="tag text-[11px] uppercase tracking-wider text-muted">Project type</label>
+            <label for="cf-type" class="tag text-[11px] uppercase tracking-wider text-muted">Type of enquiry</label>
             <select id="cf-type" class="field mt-1.5">
-              <option>Agentic system / LLM app</option>
-              <option>Data / ML pipeline</option>
-              <option>Dashboard / analytics</option>
-              <option>Something else</option>
+              <option>Connection request</option>
+              <option>Working with me</option>
             </select>
           </div>
           <div>
@@ -974,7 +972,7 @@
         success.classList.remove('hidden');
       }
       function mailtoFallback(name, email, type, msg) {
-        const subject = `Freelance enquiry — ${name} (${type})`;
+        const subject = `Portfolio enquiry — ${name} (${type})`;
         const body = `Name: ${name}\nEmail: ${email}\nProject type: ${type}\n\n${msg}`;
         window.location.href =
           `mailto:${MY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -1010,12 +1008,13 @@
             form.reset();
             showSuccess('Message sent',
               "Thanks — the details are on their way to my inbox. I'll get back to you within 48 hours.");
-          } else if (res.status === 404) {
-            // No serverless function here (e.g. local preview) → open a mail draft.
-            mailtoFallback(name, email, type, msg);
-          } else {
+          } else if (res.status === 400) {
             const data = await res.json().catch(() => ({}));
-            showError(data.error || `Couldn't send that — please email me directly at ${MY_EMAIL}.`);
+            showError(data.error || 'Please check your details and try again.');
+          } else {
+            // Function missing (local preview) or email not configured / server error
+            // → open a mail draft so the message is never lost.
+            mailtoFallback(name, email, type, msg);
           }
         } catch (err) {
           // Function unreachable / network error → don't lose the message.
@@ -1163,22 +1162,35 @@
 
       const CFG = [
         { id: 'top',        image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1600&q=80&auto=format&fit=crop', mask: [7, 10, 18] },
-        { id: 'about',      image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1600&q=80&auto=format&fit=crop', mask: [7, 10, 18] },
+        { id: 'about',      images: ['https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=1100&q=75&auto=format&fit=crop', 'https://images.unsplash.com/photo-1517090504586-fde19ea6066f?w=1100&q=75&auto=format&fit=crop'], mask: [7, 10, 18], opacity: 0.42 },
         { id: 'experience', image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1600&q=80&auto=format&fit=crop', mask: [7, 10, 18] },
         { id: 'projects',   image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1600&q=80&auto=format&fit=crop', mask: [9, 13, 20] },
         { id: 'skills',     image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1600&q=80&auto=format&fit=crop', mask: [7, 10, 18] },
         { id: 'contact',    image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1600&q=80&auto=format&fit=crop', mask: [9, 13, 20] },
       ];
 
-      function build(section, image, mask) {
-        const img = document.createElement('img');
-        img.className = 'ink-img'; img.alt = ''; img.setAttribute('aria-hidden', 'true');
+      function build(section, cfg) {
+        const mask = cfg.mask;
+        let el;
+        if (cfg.images) {
+          // two images side by side (e.g. Chennai | Toronto for the personal section)
+          el = document.createElement('div');
+          el.style.backgroundImage = cfg.images.map((u) => `url("${u}")`).join(', ');
+          el.style.backgroundSize = '50% 100%, 50% 100%';
+          el.style.backgroundPosition = 'left center, right center';
+          el.style.backgroundRepeat = 'no-repeat';
+        } else {
+          el = document.createElement('img');
+          el.alt = ''; el.src = cfg.image;
+        }
+        el.className = 'ink-img';
+        el.setAttribute('aria-hidden', 'true');
+        if (cfg.opacity != null) el.style.opacity = String(cfg.opacity);
         const canvas = document.createElement('canvas');
         canvas.className = 'ink-ink'; canvas.setAttribute('aria-hidden', 'true');
         section.classList.add('ink-host');
         section.insertBefore(canvas, section.firstChild);
-        section.insertBefore(img, section.firstChild);
-        img.src = image;
+        section.insertBefore(el, section.firstChild);
 
         const inst = {
           section, canvas, ctx: canvas.getContext('2d'), mask,
@@ -1200,7 +1212,7 @@
           inst.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           inst.fill();
         };
-        if (!img.complete) img.addEventListener('load', inst.resize, { once: true });
+        if (el.tagName === 'IMG' && !el.complete) el.addEventListener('load', inst.resize, { once: true });
         inst.resize();
         insts.push(inst);
         return inst;
@@ -1267,7 +1279,7 @@
       CFG.forEach((cfg) => {
         const section = document.getElementById(cfg.id);
         if (!section) return;
-        const inst = build(section, cfg.image, cfg.mask);
+        const inst = build(section, cfg);
         section.addEventListener('pointermove', (e) => { const p = posOf(inst, e); along(inst, p.x, p.y); }, { passive: true });
         section.addEventListener('pointerleave', () => { inst.last = null; });
       });
