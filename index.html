@@ -136,6 +136,40 @@
   .ink-img, .ink-ink { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
   .ink-img { object-fit: cover; opacity: 0.85; }
 
+  /* Story gallery */
+  .story-grid {
+    position: absolute; inset: 0; top: 120px; height: 320px; z-index: -1; pointer-events: none; opacity: 0.16;
+    background-image:
+      linear-gradient(to right, rgba(53,224,196,0.25) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(53,224,196,0.25) 1px, transparent 1px);
+    background-size: 3rem 3rem;
+    -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 55%, transparent 100%);
+    mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 55%, transparent 100%);
+  }
+  .story-photo {
+    position: absolute; left: 50%; top: 50%;
+    width: clamp(140px, 42vw, 212px); aspect-ratio: 1 / 1;
+    border-radius: 22px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.14); background: #0C111C;
+    box-shadow: 0 30px 60px -30px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.06);
+    cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none;
+    transform: translate(-50%, -50%);
+  }
+  .story-photo.dragging { cursor: grabbing; }
+  .story-photo img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
+
+  .lb-overlay {
+    position: fixed; inset: 0; z-index: 120; overflow-y: auto;
+    background: rgba(4,6,12,0.92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    opacity: 0; visibility: hidden; transition: opacity 0.3s var(--spring), visibility 0.3s var(--spring);
+  }
+  .lb-overlay.open { opacity: 1; visibility: visible; }
+  .lb-grid { columns: 2; column-gap: 12px; }
+  @media (min-width: 640px) { .lb-grid { columns: 3; } }
+  @media (min-width: 1024px) { .lb-grid { columns: 4; } }
+  .lb-grid img { width: 100%; margin-bottom: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); break-inside: avoid; display: block; }
+  @media (prefers-reduced-motion: reduce) { .story-photo { transition: none !important; } }
+
   ::selection { background: rgba(53,224,196,0.3); color: #fff; }
 
   /* ---- Contact dialog (native, matches the Radix dialog pattern) ---- */
@@ -382,6 +416,31 @@
       </aside>
     </div>
   </section>
+
+  <!-- ===== Story gallery ===== -->
+  <section id="story" class="relative py-24 sm:py-28">
+    <div class="story-grid" aria-hidden="true"></div>
+    <div class="max-w-[1180px] mx-auto px-5 sm:px-8 relative">
+      <p class="eyebrow text-cyan text-[11px] sm:text-xs text-center mb-4">A journey through visual stories</p>
+      <h2 class="h-display text-4xl sm:text-6xl font-semibold text-fg text-center">Welcome to my <span class="text-cyan">story</span></h2>
+      <p class="body-copy text-muted text-sm text-center mt-4 max-w-md mx-auto">Moments from the road, the people, and the places that shaped the journey. Drag a photo around — they're yours to play with.</p>
+      <div id="storyStage" class="relative mx-auto mt-14" style="height: clamp(290px, 46vw, 380px); max-width: 1000px;"></div>
+      <div class="flex justify-center mt-4">
+        <button id="storyViewAll" type="button" class="btn btn-ghost rounded-full px-6 py-3 text-sm font-medium">View all stories</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- story lightbox -->
+  <div id="storyLightbox" class="lb-overlay" role="dialog" aria-modal="true" aria-label="All photos">
+    <div class="max-w-[1120px] mx-auto px-4 sm:px-6 py-16">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="h-display text-2xl font-semibold text-fg">My story — all photos</h3>
+        <button type="button" data-story-close class="btn btn-ghost rounded-full px-4 py-2 text-sm font-medium">Close ✕</button>
+      </div>
+      <div id="lbGrid" class="lb-grid"></div>
+    </div>
+  </div>
 
   <!-- ===== Experience ===== -->
   <section id="experience" class="relative max-w-[1180px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
@@ -1296,6 +1355,89 @@
 
       let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => insts.forEach((i) => i.resize()), 160); });
       requestAnimationFrame(loop);
+    })();
+  </script>
+
+  <!-- ===== Story gallery (fanned, draggable photos + lightbox) ===== -->
+  <script>
+    (function () {
+      const stage = document.getElementById('storyStage');
+      if (!stage) return;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const ALL = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '12', '13'];
+      const FAN = [
+        { file: '1',  y: 14, rot: -3, z: 50 },
+        { file: '4',  y: 30, rot: 2,  z: 40 },
+        { file: '7',  y: 8,  rot: -2, z: 30 },
+        { file: '9',  y: 26, rot: 3,  z: 20 },
+        { file: '13', y: 42, rot: -4, z: 10 },
+      ];
+      const SPRING = 'transform 0.9s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s ease';
+      const states = [];
+
+      FAN.forEach((cfg) => {
+        const el = document.createElement('div');
+        el.className = 'story-photo';
+        el.style.zIndex = String(cfg.z);
+        el.dataset.z = String(cfg.z);
+        const img = document.createElement('img');
+        img.src = `gallery/${cfg.file}.jpg`; img.alt = 'A moment from my story';
+        img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false;
+        el.appendChild(img);
+        stage.appendChild(el);
+
+        const st = { el, by: cfg.y, rot: cfg.rot, bx: 0, dx: 0, dy: 0, spread: false, hover: false, drag: false, pid: null, sx: 0, sy: 0 };
+        st.apply = function (spring) {
+          el.style.transition = spring ? SPRING : 'box-shadow 0.3s ease';
+          const tx = (st.spread ? st.bx : 0) + st.dx;
+          const ty = (st.spread ? st.by : 0) + st.dy;
+          const r = st.spread ? st.rot : 0;
+          const s = st.drag ? 1.06 : (st.hover ? 1.09 : 1);
+          el.style.transform = `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) rotate(${r}deg) scale(${s})`;
+        };
+        el.addEventListener('pointerenter', () => { if (st.drag) return; st.hover = true; el.style.zIndex = '9999'; st.apply(true); });
+        el.addEventListener('pointerleave', () => { if (st.drag) return; st.hover = false; el.style.zIndex = el.dataset.z; st.apply(true); });
+        el.addEventListener('pointerdown', (e) => { st.drag = true; st.pid = e.pointerId; st.sx = e.clientX; st.sy = e.clientY; el.setPointerCapture(e.pointerId); el.classList.add('dragging'); el.style.zIndex = '9999'; st.apply(false); });
+        el.addEventListener('pointermove', (e) => { if (!st.drag || e.pointerId !== st.pid) return; st.dx = e.clientX - st.sx; st.dy = e.clientY - st.sy; st.apply(false); });
+        const end = () => { if (!st.drag) return; st.drag = false; st.dx = 0; st.dy = 0; el.classList.remove('dragging'); el.style.zIndex = el.dataset.z; st.apply(true); };
+        el.addEventListener('pointerup', end);
+        el.addEventListener('pointercancel', end);
+        states.push(st);
+      });
+
+      function layout() {
+        const w = stage.clientWidth;
+        const pw = states[0].el.offsetWidth || 200;
+        const n = states.length;
+        const spacing = Math.min(170, Math.max(38, (w - pw) / (n - 1)));
+        states.forEach((st, i) => { st.bx = (i - (n - 1) / 2) * spacing; st.apply(false); });
+      }
+      layout();
+      let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 150); });
+
+      const io = new IntersectionObserver((ents) => {
+        ents.forEach((en) => {
+          if (!en.isIntersecting) return;
+          states.forEach((st, i) => setTimeout(() => { st.spread = true; st.apply(!reduce); }, reduce ? 0 : 120 + i * 130));
+          io.disconnect();
+        });
+      }, { threshold: 0.3 });
+      io.observe(stage);
+
+      // lightbox: all photos
+      const lb = document.getElementById('storyLightbox');
+      const grid = document.getElementById('lbGrid');
+      let built = false;
+      function build() {
+        if (built) return; built = true;
+        ALL.forEach((f) => { const im = document.createElement('img'); im.src = `gallery/${f}.jpg`; im.alt = 'My story photo'; im.loading = 'lazy'; im.decoding = 'async'; grid.appendChild(im); });
+      }
+      function open() { build(); lb.classList.add('open'); document.body.style.overflow = 'hidden'; }
+      function close() { lb.classList.remove('open'); document.body.style.overflow = ''; }
+      document.getElementById('storyViewAll').addEventListener('click', open);
+      lb.querySelectorAll('[data-story-close]').forEach((b) => b.addEventListener('click', close));
+      lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lb.classList.contains('open')) close(); });
     })();
   </script>
 </body>

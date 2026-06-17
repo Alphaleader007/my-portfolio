@@ -6,6 +6,7 @@ Thumbs.db
 temporary screenshots/
 shoot.py
 check.py
+imgtest.py
 
 # Resume PDF contains a personal phone number — keep it out of the public repo
 *.pdf
