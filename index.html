@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aeshwanth Venkidesh — Gen AI Engineer</title>
+<meta name="description" content="Aeshwanth Venkidesh — data analyst transitioning into Gen AI engineering, building multi-agent systems, autonomous bug-fix loops, and data-quality tools in Python." />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink:      '#070A12',
+          surface:  '#0C111C',
+          elevated: '#131A28',
+          floating: '#1A2233',
+          line:     'rgba(255,255,255,0.08)',
+          fg:       '#E9EDF4',
+          muted:    '#8893A7',
+          cyan:     '#35E0C4',
+          amber:    '#FFB454',
+        },
+        fontFamily: {
+          display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+          sans:    ['Inter', 'system-ui', 'sans-serif'],
+          mono:    ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        },
+      },
+    },
+  };
+</script>
+
+<style>
+  :root { --spring: cubic-bezier(0.16, 1, 0.3, 1); }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: #070A12;
+    background-image:
+      radial-gradient(60% 70% at 8% -5%, rgba(53,224,196,0.12), transparent 60%),
+      radial-gradient(55% 65% at 100% 5%, rgba(255,180,84,0.08), transparent 58%),
+      radial-gradient(50% 60% at 50% 115%, rgba(53,224,196,0.06), transparent 60%);
+    color: #E9EDF4;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Film grain for depth */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 60; opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .h-display { font-family: '"Space Grotesk"', 'Space Grotesk', sans-serif; letter-spacing: -0.035em; line-height: 1.0; }
+  .body-copy { line-height: 1.7; }
+  .eyebrow { font-family: '"JetBrains Mono"', monospace; letter-spacing: 0.24em; text-transform: uppercase; }
+
+  /* Layering: surface -> elevated -> floating */
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0) 38%), #0C111C;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 26px 50px -34px rgba(0,0,0,0.9);
+  }
+  .card-hover { transition: transform 0.5s var(--spring), border-color 0.4s var(--spring), box-shadow 0.5s var(--spring); will-change: transform; }
+  .card-hover:hover {
+    transform: translateY(-4px);
+    border-color: rgba(53,224,196,0.32);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 36px 60px -32px rgba(0,0,0,0.9), 0 0 40px -22px rgba(53,224,196,0.5);
+  }
+
+  /* Buttons */
+  .btn { transition: transform 0.4s var(--spring), box-shadow 0.4s var(--spring), background-color 0.3s var(--spring), border-color 0.3s var(--spring); will-change: transform; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0) scale(0.985); }
+  .btn:focus-visible { outline: 2px solid #35E0C4; outline-offset: 3px; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  /* Ambient sound toggle */
+  #bgmBars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+  #bgmBars i { display: block; width: 2px; height: 35%; background: #35E0C4; border-radius: 2px; }
+  #bgmToggle.playing #bgmBars i { animation: eq 0.9s ease-in-out infinite; }
+  #bgmBars i:nth-child(2) { animation-delay: 0.18s; }
+  #bgmBars i:nth-child(3) { animation-delay: 0.36s; }
+  #bgmBars i:nth-child(4) { animation-delay: 0.54s; }
+  @keyframes eq { 0%, 100% { height: 30%; } 50% { height: 100%; } }
+  @media (prefers-reduced-motion: reduce) { #bgmToggle.playing #bgmBars i { animation: none; height: 65%; } }
+  .btn-primary {
+    background: linear-gradient(180deg, #4cead0, #2bc7ad);
+    color: #04130F;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 12px 28px -12px rgba(53,224,196,0.7), 0 4px 10px -6px rgba(0,0,0,0.6);
+  }
+  .btn-primary:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 18px 38px -12px rgba(53,224,196,0.85); }
+  .btn-ghost { background: #131A28; border: 1px solid rgba(255,255,255,0.1); color: #E9EDF4; }
+  .btn-ghost:hover { background: #1A2233; border-color: rgba(255,255,255,0.2); }
+
+  a.link-u { position: relative; transition: color 0.3s var(--spring); }
+  a.link-u::after { content:""; position:absolute; left:0; bottom:-2px; height:1px; width:0; background:#35E0C4; transition:width 0.4s var(--spring); }
+  a.link-u:hover { color:#E9EDF4; }
+  a.link-u:hover::after { width:100%; }
+
+  /* Reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.8s var(--spring), transform 0.8s var(--spring); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* Pinned loop terminal */
+  .term-line { opacity: 0.18; transition: opacity 0.35s var(--spring), color 0.35s var(--spring); }
+  .term-line.active { opacity: 1; }
+  .term-line.done { opacity: 0.5; }
+
+  .grid-fade { -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 55%, transparent 100%); mask-image: radial-gradient(120% 90% at 50% 0%, #000 55%, transparent 100%); }
+
+  .tag { font-family: '"JetBrains Mono"', monospace; }
+
+  /* progress meter for loop */
+  .meter { height: 2px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; }
+  .meter > i { display:block; height:100%; width:0%; background: linear-gradient(90deg,#35E0C4,#FFB454); transition: width 0.15s linear; }
+
+  canvas { display: block; }
+
+  ::selection { background: rgba(53,224,196,0.3); color: #fff; }
+
+  /* ---- Contact dialog (native, matches the Radix dialog pattern) ---- */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(4,6,12,0.78);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.25s var(--spring), visibility 0.25s var(--spring);
+  }
+  .modal-overlay.open { opacity: 1; visibility: visible; }
+  .modal-dialog {
+    position: fixed; left: 50%; top: 50%; z-index: 101;
+    width: calc(100% - 2rem); max-width: 440px; max-height: calc(100% - 4rem); overflow-y: auto;
+    transform: translate(-50%, -46%) scale(0.96);
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.3s var(--spring), transform 0.35s var(--spring), visibility 0.3s var(--spring);
+  }
+  .modal-dialog.open { transform: translate(-50%, -50%) scale(1); opacity: 1; visibility: visible; }
+
+  .field {
+    width: 100%; background: #0E121B;
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 0.65rem;
+    padding: 0.7rem 0.85rem; font-size: 14px; color: #E9EDF4;
+    transition: border-color 0.3s var(--spring), box-shadow 0.3s var(--spring);
+  }
+  .field::placeholder { color: #6B7686; }
+  .field:focus { outline: none; border-color: #35E0C4; box-shadow: 0 0 0 3px rgba(53,224,196,0.18); }
+  textarea.field { min-height: 110px; resize: vertical; }
+  select.field {
+    -webkit-appearance: none; appearance: none; padding-right: 2rem; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238893A7' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 0.75rem center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .modal-overlay, .modal-dialog { transition: opacity 0.01s, visibility 0.01s; }
+    .modal-dialog { transform: translate(-50%, -50%); }
+    .modal-dialog.open { transform: translate(-50%, -50%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .term-line { opacity: 1; }
+  }
+</style>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+
+<body class="font-sans antialiased min-h-screen relative">
+
+  <a href="#projects" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:bg-cyan focus:text-ink focus:px-4 focus:py-2 focus:rounded-lg focus:font-medium">Skip to work</a>
+
+  <!-- ===== Nav ===== -->
+  <header class="fixed top-0 inset-x-0 z-50">
+    <div class="max-w-[1180px] mx-auto px-5 sm:px-8 mt-4">
+      <div class="flex items-center justify-between rounded-2xl px-4 sm:px-5 py-3 border border-line backdrop-blur-md"
+           style="background: rgba(10,14,22,0.6);">
+        <a href="#top" class="flex items-center gap-2.5 group">
+          <span class="grid place-items-center w-9 h-9 rounded-xl font-display font-bold text-ink text-sm"
+                style="background: linear-gradient(180deg,#4cead0,#2bc7ad); box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 8px 20px -8px rgba(53,224,196,0.7);">AV</span>
+          <span class="hidden sm:block text-sm tracking-tight text-fg/90 font-medium">Aeshwanth Venkidesh</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-7 text-sm text-muted">
+          <a href="#loop" class="link-u">The Loop</a>
+          <a href="#experience" class="link-u">Experience</a>
+          <a href="#projects" class="link-u">Work</a>
+          <a href="#skills" class="link-u">Skills</a>
+        </nav>
+        <a href="#contact" class="btn btn-ghost text-sm font-medium rounded-full px-4 py-2 flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan animate-pulse"></span>
+          Open to Gen&nbsp;AI roles
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Hero ===== -->
+  <section id="top" class="relative min-h-[100svh] flex items-center overflow-hidden">
+    <img id="heroImg" src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1600&q=80&auto=format&fit=crop" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover pointer-events-none" style="opacity:0.92" />
+    <canvas id="inkCanvas" class="absolute inset-0 w-full h-full" aria-hidden="true"></canvas>
+    <canvas id="heroCanvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
+    <div class="absolute inset-0 pointer-events-none" style="background:
+      radial-gradient(60% 70% at 12% 8%, rgba(53,224,196,0.10), transparent 60%),
+      radial-gradient(50% 60% at 96% 4%, rgba(255,180,84,0.06), transparent 58%),
+      linear-gradient(180deg, rgba(7,10,18,0) 38%, rgba(7,10,18,0.72) 78%, #070A12 100%),
+      linear-gradient(90deg, rgba(7,10,18,0.9) 0%, rgba(7,10,18,0.5) 45%, rgba(7,10,18,0.12) 100%);"></div>
+
+    <div class="relative max-w-[1180px] mx-auto px-5 sm:px-8 w-full pt-28">
+      <div class="max-w-3xl">
+        <p class="eyebrow text-cyan text-[11px] sm:text-xs mb-6 reveal">Data Analyst → Gen AI Engineer · Toronto, ON</p>
+        <h1 class="h-display text-[2.7rem] sm:text-7xl font-semibold text-fg reveal" style="transition-delay:.05s">
+          I work with <span class="text-cyan">AI</span> —<br class="hidden sm:block" />
+          and I'm growing into<br class="hidden sm:block" />
+          Gen&nbsp;AI engineering.
+        </h1>
+        <p class="body-copy text-muted text-base sm:text-lg mt-7 max-w-xl reveal" style="transition-delay:.12s">
+          A data analyst working with machine learning and LLMs every day. I'm
+          transitioning into Gen&nbsp;AI engineering — one of tech's fastest-growing
+          fields — building self-correcting bug-fix loops, data-quality harnesses,
+          and LLM-powered tools in Python.
+        </p>
+        <div class="flex flex-wrap items-center gap-3 mt-9 reveal" style="transition-delay:.18s">
+          <a href="#projects" class="btn btn-primary rounded-full px-6 py-3 text-sm font-semibold">View the work</a>
+          <button type="button" data-contact-open class="btn btn-ghost rounded-full px-6 py-3 text-sm font-medium">Get in touch</button>
+          <a href="https://github.com/Alphaleader007" target="_blank" rel="noopener" class="btn btn-ghost rounded-full px-6 py-3 text-sm font-medium flex items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+            GitHub
+          </a>
+        </div>
+
+        <div class="flex items-center gap-2 mt-16 text-muted text-xs eyebrow reveal" style="transition-delay:.24s">
+          <span class="w-8 h-px bg-muted/40"></span> Scroll to enter the loop
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Stats ===== -->
+  <section class="relative border-y border-line bg-surface/40">
+    <div class="max-w-[1180px] mx-auto px-5 sm:px-8 py-10 grid grid-cols-2 lg:grid-cols-4 gap-y-8 gap-x-6">
+      <div class="reveal">
+        <div class="h-display text-4xl sm:text-5xl font-semibold text-fg">4<span class="text-cyan">+</span></div>
+        <p class="tag text-[11px] uppercase tracking-wider text-muted mt-2">Agentic systems built</p>
+      </div>
+      <div class="reveal" style="transition-delay:.06s">
+        <div class="h-display text-4xl sm:text-5xl font-semibold text-fg">90<span class="text-cyan">%</span></div>
+        <p class="tag text-[11px] uppercase tracking-wider text-muted mt-2">Forecast model accuracy</p>
+      </div>
+      <div class="reveal" style="transition-delay:.12s">
+        <div class="h-display text-4xl sm:text-5xl font-semibold text-fg">50<span class="text-cyan">%</span></div>
+        <p class="tag text-[11px] uppercase tracking-wider text-muted mt-2">Training cost cut, clinical DB</p>
+      </div>
+      <div class="reveal" style="transition-delay:.18s">
+        <div class="h-display text-4xl sm:text-5xl font-semibold text-fg">M.P.S</div>
+        <p class="tag text-[11px] uppercase tracking-wider text-muted mt-2">Analytics · Northeastern</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Signature: the pinned Loop ===== -->
+  <section id="loop" class="relative" style="height: 320vh;">
+    <div class="sticky top-0 h-[100svh] overflow-hidden flex flex-col">
+      <canvas id="loopCanvas" class="absolute inset-0 w-full h-full" aria-hidden="true"></canvas>
+      <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(80% 60% at 50% 50%, transparent 40%, rgba(7,10,18,0.55) 100%);"></div>
+
+      <div class="relative flex-1 flex flex-col justify-center max-w-[1180px] w-full mx-auto px-5 sm:px-8">
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <!-- copy -->
+          <div class="lg:col-span-5">
+            <p class="eyebrow text-amber text-[11px] sm:text-xs mb-5">Signature system · bug-fix-loop</p>
+            <h2 class="h-display text-4xl sm:text-5xl font-semibold text-fg">An autonomous<br />bug-fixing harness.</h2>
+            <p class="body-copy text-muted mt-5 max-w-md">
+              A closed loop that takes a bug report, reproduces it with a failing test,
+              patches the code, and re-verifies — looping until the fix holds. Like an
+              automated junior engineer that never gets tired.
+            </p>
+            <div class="mt-7 max-w-md">
+              <div class="flex items-center justify-between mb-2 tag text-[11px] uppercase tracking-wider text-muted">
+                <span id="loopStage">Idle</span>
+                <span id="loopPct" class="text-cyan tabular-nums">0%</span>
+              </div>
+              <div class="meter"><i id="loopMeter"></i></div>
+            </div>
+          </div>
+
+          <!-- terminal -->
+          <div class="lg:col-span-7">
+            <div class="card rounded-2xl overflow-hidden">
+              <div class="flex items-center gap-2 px-4 py-3 border-b border-line bg-floating/40">
+                <span class="w-3 h-3 rounded-full" style="background:#ff5f57"></span>
+                <span class="w-3 h-3 rounded-full" style="background:#febc2e"></span>
+                <span class="w-3 h-3 rounded-full" style="background:#28c840"></span>
+                <span class="ml-3 tag text-[11px] text-muted">bug_fix_loop.py — agentic harness</span>
+              </div>
+              <div id="terminal" class="font-mono text-[12.5px] sm:text-sm leading-7 p-5 sm:p-6 space-y-0.5 select-none">
+                <div class="term-line" data-th="0.02"><span class="text-cyan">$</span> agent.run(<span class="text-amber">"bug-fix-loop"</span>, repo=<span class="text-amber">"retry-handler"</span>)</div>
+                <div class="term-line" data-th="0.12"><span class="text-muted">→</span> reproduce  : writing failing test … <span class="text-cyan">ok</span></div>
+                <div class="term-line" data-th="0.24"><span class="text-muted">→</span> localize   : ranking <span class="text-amber">1,284</span> candidate spans</div>
+                <div class="term-line" data-th="0.36"><span class="text-muted">→</span> patch      : editing <span class="text-amber">retry_handler.py</span> (+7 −3)</div>
+                <div class="term-line" data-th="0.48"><span class="text-muted">→</span> verify     : pytest -q … <span style="color:#ff7a6b">1 failed</span></div>
+                <div class="term-line" data-th="0.60"><span class="text-muted">↻</span> iterate    : refining patch from traceback</div>
+                <div class="term-line" data-th="0.72"><span class="text-muted">→</span> verify     : pytest -q … <span class="text-cyan">1 passed</span></div>
+                <div class="term-line" data-th="0.84"><span class="text-muted">→</span> regress    : full suite … <span class="text-cyan">312 passed</span></div>
+                <div class="term-line" data-th="0.94"><span class="text-cyan">✓</span> loop converged in <span class="text-amber">3</span> iterations · diff ready for review</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Experience ===== -->
+  <section id="experience" class="relative max-w-[1180px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
+    <div class="reveal flex items-end justify-between flex-wrap gap-4 mb-14">
+      <div>
+        <p class="eyebrow text-cyan text-[11px] sm:text-xs mb-4">02 — My journey</p>
+        <h2 class="h-display text-4xl sm:text-5xl font-semibold text-fg">Experience</h2>
+      </div>
+      <p class="text-muted text-sm max-w-xs body-copy">From BI dashboards to production ML — shipping data-backed decisions.</p>
+    </div>
+
+    <div class="space-y-5">
+      <!-- role 1 -->
+      <article class="reveal card card-hover rounded-2xl p-6 sm:p-8 grid md:grid-cols-12 gap-5">
+        <div class="md:col-span-4">
+          <p class="tag text-[11px] uppercase tracking-wider text-cyan mb-2">Aug 2024 — Present</p>
+          <h3 class="font-display text-xl font-semibold text-fg">Advantage Car &amp; Truck Rentals</h3>
+          <p class="text-muted text-sm mt-1">Data Analyst · Toronto, Canada</p>
+        </div>
+        <ul class="md:col-span-8 space-y-3 text-[15px] text-muted body-copy">
+          <li class="flex gap-3"><span class="text-cyan mt-1.5 flex-none">▹</span>Built predictive models (regression, classification, clustering) in Python to forecast demand, segment customers, and optimize operations.</li>
+          <li class="flex gap-3"><span class="text-cyan mt-1.5 flex-none">▹</span>Automated collection, cleaning, and preprocessing of real-time operational data with Python and SQL.</li>
+          <li class="flex gap-3"><span class="text-cyan mt-1.5 flex-none">▹</span>Designed Tableau dashboards that informed pricing strategy and fleet planning from due-in reports and reservation manifests.</li>
+          <li class="flex gap-3"><span class="text-cyan mt-1.5 flex-none">▹</span>Partnered with branch managers to evaluate efficiency and recommend data-backed improvements.</li>
+        </ul>
+      </article>
+      <!-- role 2 -->
+      <article class="reveal card card-hover rounded-2xl p-6 sm:p-8 grid md:grid-cols-12 gap-5">
+        <div class="md:col-span-4">
+          <p class="tag text-[11px] uppercase tracking-wider text-cyan mb-2">Jun 2021 — Sep 2021</p>
+          <h3 class="font-display text-xl font-semibold text-fg">IDD Research Solutions</h3>
+          <p class="text-muted text-sm mt-1">BI Data Analyst · Bangalore, India</p>
+        </div>
+        <ul class="md:col-span-8 space-y-3 text-[15px] text-muted body-copy">
+          <li class="flex gap-3"><span class="text-cyan mt-1.5 flex-none">▹</span>Designed Power BI architecture and built reports through data modeling and best-practice visualization.</li>
+          <li class="flex gap-3"><span class="text-cyan mt-1.5 flex-none">▹</span>Helped build a clinical-trial database and data-management system, cutting site training time and cost by 50%.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== Projects ===== -->
+  <section id="projects" class="relative bg-surface/30 border-y border-line">
+    <div class="max-w-[1180px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
+      <div class="reveal flex items-end justify-between flex-wrap gap-4 mb-14">
+        <div>
+          <p class="eyebrow text-cyan text-[11px] sm:text-xs mb-4">03 — Selected work</p>
+          <h2 class="h-display text-4xl sm:text-5xl font-semibold text-fg">Agentic systems &amp; ML</h2>
+        </div>
+        <a href="https://github.com/Alphaleader007" target="_blank" rel="noopener" class="link-u text-sm text-muted tag flex items-center gap-2">github.com/Alphaleader007 ↗</a>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-5">
+        <!-- p1 -->
+        <a href="https://github.com/Alphaleader007" target="_blank" rel="noopener" class="reveal card card-hover rounded-2xl p-7 group block">
+          <div class="flex items-start justify-between mb-5">
+            <span class="grid place-items-center w-11 h-11 rounded-xl bg-floating border border-line text-cyan text-lg">⚇</span>
+            <span class="tag text-[10px] text-muted opacity-0 group-hover:opacity-100 transition-opacity">VIEW ↗</span>
+          </div>
+          <h3 class="font-display text-xl font-semibold text-fg">Multi-Agent QA Testing</h3>
+          <p class="tag text-[11px] text-amber mt-1.5">Python · LLM agents</p>
+          <p class="body-copy text-[15px] text-muted mt-3">Parallel, explainable tester agents that probe a product before release and return one concise, actionable bug report — a fast first line of defense for small teams instead of a wall of raw logs.</p>
+        </a>
+        <!-- p2 -->
+        <a href="https://github.com/Alphaleader007" target="_blank" rel="noopener" class="reveal card card-hover rounded-2xl p-7 group block" style="transition-delay:.05s">
+          <div class="flex items-start justify-between mb-5">
+            <span class="grid place-items-center w-11 h-11 rounded-xl bg-floating border border-line text-cyan text-lg">↻</span>
+            <span class="tag text-[10px] text-muted opacity-0 group-hover:opacity-100 transition-opacity">VIEW ↗</span>
+          </div>
+          <h3 class="font-display text-xl font-semibold text-fg">Bug-Fix Loop</h3>
+          <p class="tag text-[11px] text-amber mt-1.5">Python · agentic harness</p>
+          <p class="body-copy text-[15px] text-muted mt-3">A closed-loop harness that takes a bug report, reproduces it with a failing test, fixes the code, and re-verifies — looping until the fix holds, like an automated junior engineer.</p>
+        </a>
+        <!-- p3 -->
+        <a href="https://github.com/Alphaleader007" target="_blank" rel="noopener" class="reveal card card-hover rounded-2xl p-7 group block">
+          <div class="flex items-start justify-between mb-5">
+            <span class="grid place-items-center w-11 h-11 rounded-xl bg-floating border border-line text-cyan text-lg">◈</span>
+            <span class="tag text-[10px] text-muted opacity-0 group-hover:opacity-100 transition-opacity">VIEW ↗</span>
+          </div>
+          <h3 class="font-display text-xl font-semibold text-fg">Data Guardian</h3>
+          <p class="tag text-[11px] text-amber mt-1.5">Python · Claude Code subagents</p>
+          <p class="body-copy text-[15px] text-muted mt-3">Cooperating subagents — schema validation, freshness, anomaly detection, lineage tracing — that raise root-caused “data incidents” on a dataset before they reach a dashboard.</p>
+        </a>
+        <!-- p4 -->
+        <a href="https://github.com/Alphaleader007" target="_blank" rel="noopener" class="reveal card card-hover rounded-2xl p-7 group block" style="transition-delay:.05s">
+          <div class="flex items-start justify-between mb-5">
+            <span class="grid place-items-center w-11 h-11 rounded-xl bg-floating border border-line text-cyan text-lg">⊞</span>
+            <span class="tag text-[10px] text-muted opacity-0 group-hover:opacity-100 transition-opacity">VIEW ↗</span>
+          </div>
+          <h3 class="font-display text-xl font-semibold text-fg">Deep Learning — Image Classification</h3>
+          <p class="tag text-[11px] text-amber mt-1.5">Python · TensorFlow / Keras</p>
+          <p class="body-copy text-[15px] text-muted mt-3">ANN and CNN models trained for image classification on MNIST and Fashion-MNIST, plus regression notebooks and Sobel edge detection from scratch.</p>
+        </a>
+      </div>
+
+      <!-- featured wide -->
+      <a href="https://github.com/Alphaleader007" target="_blank" rel="noopener" class="reveal card card-hover rounded-2xl p-7 sm:p-8 mt-5 group flex flex-col sm:flex-row sm:items-center gap-6 justify-between">
+        <div class="max-w-xl">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="grid place-items-center w-9 h-9 rounded-lg bg-floating border border-line text-amber">📈</span>
+            <h3 class="font-display text-xl font-semibold text-fg">Retail Sales Forecasting — VIP Tires &amp; Services</h3>
+          </div>
+          <p class="tag text-[11px] text-amber">Northeastern University · Feb – May 2023</p>
+          <p class="body-copy text-[15px] text-muted mt-3">Built and tuned a forecasting model (linear &amp; logistic regression) in Python at 90% accuracy; recommendations lifted customer retention by 15%.</p>
+        </div>
+        <div class="tag text-[11px] text-muted opacity-0 group-hover:opacity-100 transition-opacity flex-none">CASE STUDY ↗</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ===== Skills ===== -->
+  <section id="skills" class="relative max-w-[1180px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
+    <div class="reveal mb-14">
+      <p class="eyebrow text-cyan text-[11px] sm:text-xs mb-4">04 — Toolkit</p>
+      <h2 class="h-display text-4xl sm:text-5xl font-semibold text-fg">Skills &amp; stack</h2>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="reveal card rounded-2xl p-6">
+        <h3 class="tag text-[11px] uppercase tracking-wider text-amber mb-4">Languages</h3>
+        <ul class="space-y-2.5 text-[15px] text-fg/85">
+          <li>Python</li><li>SQL (MySQL)</li><li>R</li><li>C / C++</li>
+        </ul>
+      </div>
+      <div class="reveal card rounded-2xl p-6" style="transition-delay:.05s">
+        <h3 class="tag text-[11px] uppercase tracking-wider text-amber mb-4">AI / ML</h3>
+        <ul class="space-y-2.5 text-[15px] text-fg/85">
+          <li>Multi-agent systems</li><li>Agentic workflows</li><li>Prompt engineering</li><li>TensorFlow · scikit-learn</li><li>Classification · forecasting</li>
+        </ul>
+      </div>
+      <div class="reveal card rounded-2xl p-6" style="transition-delay:.1s">
+        <h3 class="tag text-[11px] uppercase tracking-wider text-amber mb-4">Data &amp; Engineering</h3>
+        <ul class="space-y-2.5 text-[15px] text-fg/85">
+          <li>ETL pipelines</li><li>Data modeling</li><li>Cleaning &amp; preprocessing</li><li>KPI design</li>
+        </ul>
+      </div>
+      <div class="reveal card rounded-2xl p-6" style="transition-delay:.15s">
+        <h3 class="tag text-[11px] uppercase tracking-wider text-amber mb-4">Tools &amp; Cloud</h3>
+        <ul class="space-y-2.5 text-[15px] text-fg/85">
+          <li>Git / GitHub · Claude Code</li><li>AWS</li><li>Power BI · Tableau</li><li>Jira · Excel</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- education + certs -->
+    <div class="grid lg:grid-cols-2 gap-5 mt-5">
+      <div class="reveal card rounded-2xl p-6 sm:p-8">
+        <h3 class="tag text-[11px] uppercase tracking-wider text-cyan mb-5">Education</h3>
+        <div class="space-y-5">
+          <div class="flex justify-between gap-4">
+            <div>
+              <p class="font-display font-semibold text-fg">M.P.S., Analytics</p>
+              <p class="text-muted text-sm">Northeastern University · Toronto</p>
+            </div>
+            <p class="tag text-[11px] text-muted whitespace-nowrap">2022 — 2024</p>
+          </div>
+          <div class="flex justify-between gap-4">
+            <div>
+              <p class="font-display font-semibold text-fg">B.Tech, Electronics &amp; Communication</p>
+              <p class="text-muted text-sm">SASTRA Deemed University · Tamil Nadu</p>
+            </div>
+            <p class="tag text-[11px] text-muted whitespace-nowrap">2017 — 2021</p>
+          </div>
+        </div>
+      </div>
+      <div class="reveal card rounded-2xl p-6 sm:p-8" style="transition-delay:.05s">
+        <h3 class="tag text-[11px] uppercase tracking-wider text-cyan mb-5">Certifications</h3>
+        <ul class="grid sm:grid-cols-2 gap-x-6 gap-y-2.5 text-[14px] text-fg/85">
+          <li class="flex gap-2"><span class="text-cyan">›</span>Advanced Prompt Engineering &amp; Memory</li>
+          <li class="flex gap-2"><span class="text-cyan">›</span>DeepLearning.AI Data Engineering</li>
+          <li class="flex gap-2"><span class="text-cyan">›</span>Data Science &amp; ML Specialization</li>
+          <li class="flex gap-2"><span class="text-cyan">›</span>Google Data Analytics</li>
+          <li class="flex gap-2"><span class="text-cyan">›</span>AWS Cloud Practitioner</li>
+          <li class="flex gap-2"><span class="text-cyan">›</span>KPMG Data Analytics Internship</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Contact ===== -->
+  <section id="contact" class="relative bg-surface/40 border-t border-line">
+    <div class="max-w-[1180px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
+      <div class="grid lg:grid-cols-2 gap-12 items-center">
+        <div class="reveal">
+          <p class="eyebrow text-cyan text-[11px] sm:text-xs mb-4">05 — Contact</p>
+          <h2 class="h-display text-4xl sm:text-6xl font-semibold text-fg">Let's build<br />something that<br /><span class="text-cyan">ships itself.</span></h2>
+          <p class="body-copy text-muted mt-6 max-w-md">Open to Gen AI engineering roles — and available for freelance work building LLM-powered apps, agents, and data pipelines. Start a project below, or drop me an email.</p>
+          <div class="flex flex-wrap gap-3 mt-8">
+            <button type="button" data-contact-open class="btn btn-primary rounded-full px-6 py-3 text-sm font-semibold">Start a project</button>
+            <a href="mailto:aeshwanth.venkidesh@gmail.com" class="btn btn-ghost rounded-full px-6 py-3 text-sm font-medium">Email me</a>
+            <a href="https://github.com/Alphaleader007" target="_blank" rel="noopener" class="btn btn-ghost rounded-full px-6 py-3 text-sm font-medium">GitHub ↗</a>
+          </div>
+        </div>
+
+        <div class="reveal card rounded-2xl p-6 sm:p-8" style="transition-delay:.08s">
+          <dl class="divide-y divide-line">
+            <div class="flex items-center justify-between py-4">
+              <dt class="tag text-[11px] uppercase tracking-wider text-muted">Email</dt>
+              <dd><a href="mailto:aeshwanth.venkidesh@gmail.com" class="link-u text-fg text-sm">aeshwanth.venkidesh@gmail.com</a></dd>
+            </div>
+            <div class="flex items-center justify-between py-4">
+              <dt class="tag text-[11px] uppercase tracking-wider text-muted">Freelance</dt>
+              <dd class="text-cyan text-sm flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan animate-pulse"></span>Available · ~48h reply</dd>
+            </div>
+            <div class="flex items-center justify-between py-4">
+              <dt class="tag text-[11px] uppercase tracking-wider text-muted">GitHub</dt>
+              <dd><a href="https://github.com/Alphaleader007" target="_blank" rel="noopener" class="link-u text-fg text-sm">Alphaleader007</a></dd>
+            </div>
+            <div class="flex items-center justify-between py-4">
+              <dt class="tag text-[11px] uppercase tracking-wider text-muted">Location</dt>
+              <dd class="text-fg text-sm">Toronto, ON, Canada</dd>
+            </div>
+            <div class="flex items-center justify-between py-4">
+              <dt class="tag text-[11px] uppercase tracking-wider text-muted">Status</dt>
+              <dd class="text-cyan text-sm flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan animate-pulse"></span>Open to roles</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Ambient sound toggle ===== -->
+  <button id="bgmToggle" type="button" aria-pressed="false" aria-label="Toggle ambient sound"
+    class="fixed z-40 bottom-5 left-5 flex items-center gap-2.5 rounded-full border border-line pl-3.5 pr-4 py-2.5 text-[11px] tag uppercase tracking-wider text-muted hover:text-fg transition-colors backdrop-blur-md"
+    style="background: rgba(10,14,22,0.7);">
+    <span id="bgmBars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span id="bgmLabel">Sound off</span>
+  </button>
+
+  <!-- ===== Contact dialog ===== -->
+  <div id="contactModal" class="modal-overlay">
+    <div class="modal-dialog card rounded-2xl p-6 sm:p-7" role="dialog" aria-modal="true" aria-labelledby="cmTitle" aria-describedby="cmDesc">
+      <button type="button" data-contact-close class="absolute right-3 top-3 grid place-items-center size-8 rounded-lg text-muted hover:text-fg hover:bg-floating transition-colors" aria-label="Close dialog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+
+      <!-- form view -->
+      <div id="cmForm">
+        <p class="eyebrow text-cyan text-[11px] mb-3">Freelance enquiry</p>
+        <h3 id="cmTitle" class="h-display text-2xl font-semibold text-fg">Start a project</h3>
+        <p id="cmDesc" class="body-copy text-muted text-sm mt-2">Tell me about your project — agents, LLM apps, dashboards, or ML. I usually reply within 48 hours.</p>
+
+        <form id="contactForm" class="space-y-4 mt-5" novalidate>
+          <div>
+            <label for="cf-name" class="tag text-[11px] uppercase tracking-wider text-muted">Name</label>
+            <input id="cf-name" type="text" required autocomplete="name" class="field mt-1.5" placeholder="Your name" />
+          </div>
+          <div>
+            <label for="cf-email" class="tag text-[11px] uppercase tracking-wider text-muted">Email</label>
+            <input id="cf-email" type="email" required autocomplete="email" class="field mt-1.5" placeholder="you@company.com" />
+          </div>
+          <div>
+            <label for="cf-type" class="tag text-[11px] uppercase tracking-wider text-muted">Project type</label>
+            <select id="cf-type" class="field mt-1.5">
+              <option>Agentic system / LLM app</option>
+              <option>Data / ML pipeline</option>
+              <option>Dashboard / analytics</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div>
+            <label for="cf-msg" class="tag text-[11px] uppercase tracking-wider text-muted">Project details</label>
+            <textarea id="cf-msg" required class="field mt-1.5" placeholder="What are you building, and what do you need from me?"></textarea>
+          </div>
+          <!-- honeypot: hidden from humans, catches bots -->
+          <input id="cf-hp" type="text" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+          <p id="cf-error" class="text-sm hidden" style="color:#ff7a6b"></p>
+          <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-1">
+            <button type="button" data-contact-close class="btn btn-ghost rounded-lg px-4 py-2.5 text-sm font-medium">Cancel</button>
+            <button type="submit" class="btn btn-primary rounded-lg px-5 py-2.5 text-sm font-semibold">Send enquiry</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- success view -->
+      <div id="cmSuccess" class="hidden text-center py-5">
+        <div class="mx-auto grid place-items-center w-12 h-12 rounded-full bg-floating border border-line text-cyan text-xl mb-4">✓</div>
+        <h3 id="cmSuccessTitle" class="h-display text-xl font-semibold text-fg">Message sent</h3>
+        <p id="cmSuccessText" class="body-copy text-muted text-sm mt-2 max-w-xs mx-auto"></p>
+        <p class="body-copy text-muted text-xs mt-3 max-w-xs mx-auto">Prefer email? <a href="mailto:aeshwanth.venkidesh@gmail.com" class="text-cyan link-u">aeshwanth.venkidesh@gmail.com</a></p>
+        <button type="button" data-contact-close class="btn btn-ghost rounded-full px-5 py-2.5 text-sm font-medium mt-5">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="max-w-[1180px] mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-line">
+    <p class="tag text-[11px] text-muted">© 2026 Aeshwanth Venkidesh · Built with Three.js</p>
+    <a href="#top" class="link-u tag text-[11px] text-muted">Back to top ↑</a>
+  </footer>
+
+  <!-- ===== Scripts ===== -->
+  <script type="module">
+    import * as THREE from 'three';
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---------------- Reveal on scroll ---------------- */
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.14, rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+    /* ---------------- Shared point sprite ---------------- */
+    function makeDot() {
+      const c = document.createElement('canvas'); c.width = c.height = 64;
+      const x = c.getContext('2d');
+      const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.25, 'rgba(180,255,240,0.9)');
+      g.addColorStop(1, 'rgba(53,224,196,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(32, 32, 32, 0, Math.PI * 2); x.fill();
+      return new THREE.CanvasTexture(c);
+    }
+    const dotTex = makeDot();
+
+    /* ================= HERO NETWORK ================= */
+    (function hero() {
+      const canvas = document.getElementById('heroCanvas');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
+      camera.position.set(0, 0, 14);
+
+      const group = new THREE.Group();
+      scene.add(group);
+
+      const N = 90;
+      const nodes = [];
+      const posArr = new Float32Array(N * 3);
+      const colArr = new Float32Array(N * 3);
+      const cCyan = new THREE.Color('#35E0C4');
+      const cAmber = new THREE.Color('#FFB454');
+      for (let i = 0; i < N; i++) {
+        const r = 5.5 + Math.random() * 3.5;
+        const th = Math.random() * Math.PI * 2;
+        const ph = Math.acos(2 * Math.random() - 1);
+        const p = new THREE.Vector3(
+          r * Math.sin(ph) * Math.cos(th),
+          r * Math.sin(ph) * Math.sin(th) * 0.7,
+          r * Math.cos(ph)
+        );
+        nodes.push({ p, v: new THREE.Vector3((Math.random()-0.5)*0.01,(Math.random()-0.5)*0.01,(Math.random()-0.5)*0.01) });
+        posArr.set([p.x, p.y, p.z], i * 3);
+        const col = Math.random() < 0.18 ? cAmber : cCyan;
+        colArr.set([col.r, col.g, col.b], i * 3);
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+      pGeo.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
+      const pMat = new THREE.PointsMaterial({ size: 0.42, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+      group.add(new THREE.Points(pGeo, pMat));
+
+      // lines
+      const maxL = N * 6;
+      const lPos = new Float32Array(maxL * 6);
+      const lGeo = new THREE.BufferGeometry();
+      lGeo.setAttribute('position', new THREE.BufferAttribute(lPos, 3));
+      const lMat = new THREE.LineBasicMaterial({ color: '#35E0C4', transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false });
+      const lines = new THREE.LineSegments(lGeo, lMat);
+      group.add(lines);
+
+      const pointer = { x: 0, y: 0 };
+      window.addEventListener('pointermove', (e) => {
+        pointer.x = (e.clientX / window.innerWidth - 0.5);
+        pointer.y = (e.clientY / window.innerHeight - 0.5);
+      });
+
+      function resize() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (!w || !h) return;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+      }
+      new ResizeObserver(resize).observe(canvas); resize();
+
+      const pos = pGeo.attributes.position.array;
+      let t = 0;
+      function frame() {
+        requestAnimationFrame(frame);
+        t += 0.005;
+        // drift
+        for (let i = 0; i < N; i++) {
+          const n = nodes[i];
+          n.p.addScaledVector(n.v, reduceMotion ? 0 : 1);
+          if (n.p.length() > 10 || n.p.length() < 4.5) n.v.multiplyScalar(-1);
+          pos[i*3] = n.p.x; pos[i*3+1] = n.p.y; pos[i*3+2] = n.p.z;
+        }
+        pGeo.attributes.position.needsUpdate = true;
+        // rebuild near lines
+        let li = 0;
+        for (let i = 0; i < N && li < maxL; i++) {
+          for (let j = i + 1; j < N && li < maxL; j++) {
+            const a = nodes[i].p, b = nodes[j].p;
+            const dx=a.x-b.x, dy=a.y-b.y, dz=a.z-b.z;
+            if (dx*dx+dy*dy+dz*dz < 6.0) {
+              lPos.set([a.x,a.y,a.z,b.x,b.y,b.z], li*6); li++;
+            }
+          }
+        }
+        lGeo.setDrawRange(0, li * 2);
+        lGeo.attributes.position.needsUpdate = true;
+
+        group.rotation.y = t * (reduceMotion ? 0 : 1) + pointer.x * 0.5;
+        group.rotation.x = pointer.y * 0.3;
+        renderer.render(scene, camera);
+      }
+      frame();
+    })();
+
+    /* ================= LOOP RING (scroll-driven) ================= */
+    (function loop() {
+      const canvas = document.getElementById('loopCanvas');
+      const section = document.getElementById('loop');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+      camera.position.set(0, 0, 13);
+
+      const group = new THREE.Group();
+      scene.add(group);
+
+      // ring of agent nodes
+      const R = 5, N = 56;
+      const pos = new Float32Array(N * 3);
+      const col = new Float32Array(N * 3);
+      const base = new THREE.Color('#35E0C4');
+      const ringPts = [];
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * Math.PI * 2;
+        const p = new THREE.Vector3(Math.cos(a) * R, Math.sin(a) * R * 0.9, Math.sin(a * 3) * 0.6);
+        ringPts.push(p);
+        pos.set([p.x, p.y, p.z], i * 3);
+        col.set([base.r, base.g, base.b], i * 3);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const m = new THREE.PointsMaterial({ size: 0.5, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+      group.add(new THREE.Points(g, m));
+
+      // connecting loop line
+      const lg = new THREE.BufferGeometry().setFromPoints([...ringPts, ringPts[0]]);
+      const lm = new THREE.LineBasicMaterial({ color: '#35E0C4', transparent: true, opacity: 0.22 });
+      group.add(new THREE.Line(lg, lm));
+
+      function resize() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (!w || !h) return;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+      }
+      new ResizeObserver(resize).observe(canvas); resize();
+
+      // scroll progress 0..1 across the pinned section
+      let progress = 0;
+      const cAmber = new THREE.Color('#FFB454');
+      const cCyan = new THREE.Color('#35E0C4');
+
+      const lines = Array.from(document.querySelectorAll('#terminal .term-line'));
+      const stageEl = document.getElementById('loopStage');
+      const pctEl = document.getElementById('loopPct');
+      const meterEl = document.getElementById('loopMeter');
+      const stageNames = ['Reproduce','Localize','Patch','Verify','Iterate','Verify','Regress','Converged'];
+
+      function onScroll() {
+        const rect = section.getBoundingClientRect();
+        const total = section.offsetHeight - window.innerHeight;
+        progress = Math.min(1, Math.max(0, -rect.top / total));
+        const pct = Math.round(progress * 100);
+        pctEl.textContent = pct + '%';
+        meterEl.style.width = pct + '%';
+        const si = Math.min(stageNames.length - 1, Math.floor(progress * stageNames.length));
+        stageEl.textContent = progress <= 0.001 ? 'Idle' : stageNames[si];
+        // terminal line reveal
+        lines.forEach((ln) => {
+          const th = parseFloat(ln.dataset.th);
+          ln.classList.toggle('active', progress >= th);
+          ln.classList.toggle('done', progress >= th + 0.16);
+        });
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      let t = 0;
+      function frame() {
+        requestAnimationFrame(frame);
+        t += 0.01;
+        // rotation + zoom driven by scroll, gentle idle spin
+        group.rotation.z = -progress * Math.PI * 1.2 + (reduceMotion ? 0 : t * 0.15);
+        group.rotation.x = 0.25 + Math.sin(t * 0.4) * 0.05;
+        camera.position.z = 13 - progress * 4.5;
+
+        // a pulse travels the ring with progress
+        const head = progress * N;
+        const cArr = g.attributes.color.array;
+        const pArr = g.attributes.position.array;
+        for (let i = 0; i < N; i++) {
+          let d = Math.abs(i - head);
+          d = Math.min(d, N - d);
+          const lit = Math.max(0, 1 - d / 4);
+          const c = cCyan.clone().lerp(cAmber, lit);
+          cArr.set([c.r, c.g, c.b], i * 3);
+          const s = 1 + lit * 0.25;
+          const bp = ringPts[i];
+          pArr.set([bp.x * s, bp.y * s, bp.z * s], i * 3);
+        }
+        g.attributes.color.needsUpdate = true;
+        g.attributes.position.needsUpdate = true;
+        renderer.render(scene, camera);
+      }
+      frame();
+    })();
+  </script>
+
+  <!-- ===== Contact dialog logic ===== -->
+  <script>
+    (function () {
+      const overlay = document.getElementById('contactModal');
+      const dialog  = overlay.querySelector('.modal-dialog');
+      const form    = document.getElementById('contactForm');
+      const formView = document.getElementById('cmForm');
+      const success  = document.getElementById('cmSuccess');
+      const errEl   = document.getElementById('cf-error');
+      let lastFocused = null;
+
+      function openModal() {
+        lastFocused = document.activeElement;
+        formView.classList.remove('hidden');
+        success.classList.add('hidden');
+        errEl.classList.add('hidden');
+        overlay.classList.add('open');
+        dialog.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => document.getElementById('cf-name').focus(), 80);
+        document.addEventListener('keydown', onKey);
+      }
+      function closeModal() {
+        overlay.classList.remove('open');
+        dialog.classList.remove('open');
+        document.body.style.overflow = '';
+        document.removeEventListener('keydown', onKey);
+        if (lastFocused && lastFocused.focus) lastFocused.focus();
+      }
+      function onKey(e) {
+        if (e.key === 'Escape') { closeModal(); return; }
+        if (e.key === 'Tab') {
+          const focusables = [...dialog.querySelectorAll('a[href], button:not([disabled]), input:not([type="hidden"]), select, textarea')]
+            .filter(el => el.offsetParent !== null && !el.classList.contains('hidden'));
+          if (!focusables.length) return;
+          const first = focusables[0], last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      }
+
+      document.querySelectorAll('[data-contact-open]').forEach(b =>
+        b.addEventListener('click', (e) => { e.preventDefault(); openModal(); }));
+      document.querySelectorAll('[data-contact-close]').forEach(b =>
+        b.addEventListener('click', closeModal));
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+
+      // ── Where enquiries are sent ───────────────────────────────────────────
+      // Submissions POST to a Vercel serverless function (api/contact.js), which
+      // emails the details to MY_EMAIL via Resend. With no function present (e.g.
+      // local preview), it falls back to opening a pre-filled mail draft.
+      const CONTACT_ENDPOINT = '/api/contact';
+      const MY_EMAIL = 'aeshwanth.venkidesh@gmail.com';
+
+      const submitBtn   = form.querySelector('button[type="submit"]');
+      const successText = document.getElementById('cmSuccessText');
+      const successTtl  = document.getElementById('cmSuccessTitle');
+
+      function showError(t) { errEl.textContent = t; errEl.classList.remove('hidden'); }
+      function showSuccess(title, text) {
+        successTtl.textContent = title;
+        successText.textContent = text;
+        formView.classList.add('hidden');
+        success.classList.remove('hidden');
+      }
+      function mailtoFallback(name, email, type, msg) {
+        const subject = `Freelance enquiry — ${name} (${type})`;
+        const body = `Name: ${name}\nEmail: ${email}\nProject type: ${type}\n\n${msg}`;
+        window.location.href =
+          `mailto:${MY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        showSuccess('Your email is ready',
+          "I've opened a pre-filled draft in your mail app — just hit send and I'll reply within 48 hours.");
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (document.getElementById('cf-hp').value) { closeModal(); return; } // bot caught
+        const name  = document.getElementById('cf-name').value.trim();
+        const email = document.getElementById('cf-email').value.trim();
+        const type  = document.getElementById('cf-type').value;
+        const msg   = document.getElementById('cf-msg').value.trim();
+
+        errEl.classList.add('hidden');
+        if (!name || !email || !msg) {
+          showError('Please add your name, email, and a few project details.'); return;
+        }
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+          showError('That email address doesn’t look right — mind checking it?'); return;
+        }
+
+        const label = submitBtn.textContent;
+        submitBtn.disabled = true; submitBtn.textContent = 'Sending…';
+        try {
+          const res = await fetch(CONTACT_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, type, message: msg }),
+          });
+          if (res.ok) {
+            form.reset();
+            showSuccess('Message sent',
+              "Thanks — the details are on their way to my inbox. I'll get back to you within 48 hours.");
+          } else if (res.status === 404) {
+            // No serverless function here (e.g. local preview) → open a mail draft.
+            mailtoFallback(name, email, type, msg);
+          } else {
+            const data = await res.json().catch(() => ({}));
+            showError(data.error || `Couldn't send that — please email me directly at ${MY_EMAIL}.`);
+          }
+        } catch (err) {
+          // Function unreachable / network error → don't lose the message.
+          mailtoFallback(name, email, type, msg);
+        } finally {
+          submitBtn.disabled = false; submitBtn.textContent = label;
+        }
+      });
+    })();
+  </script>
+
+  <!-- ===== Ambient soundtrack: nynagaram.mp3 with 8D spatial pan + reverb ===== -->
+  <script>
+    (function () {
+      const btn = document.getElementById('bgmToggle');
+      const label = document.getElementById('bgmLabel');
+      const KEY = 'bgm-pref';
+      const TRACK = 'nynagaram.mp3';
+      let ctx, master, audio, panner, started = false, playing = false, orbiting = false;
+
+      // Procedural reverb impulse — gives an ambient "hall" without any external file.
+      function makeImpulse(seconds, decay) {
+        const rate = ctx.sampleRate, len = Math.floor(rate * seconds);
+        const buf = ctx.createBuffer(2, len, rate);
+        for (let c = 0; c < 2; c++) {
+          const d = buf.getChannelData(c);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+        }
+        return buf;
+      }
+
+      function build() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        ctx = new AC();
+
+        audio = new Audio(TRACK);
+        audio.loop = true;
+        audio.crossOrigin = 'anonymous';
+        audio.preload = 'auto';
+        const src = ctx.createMediaElementSource(audio);
+
+        // tone shaping — a touch of air + level consistency
+        const air = ctx.createBiquadFilter();
+        air.type = 'highshelf'; air.frequency.value = 3200; air.gain.value = 2.5;
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -22; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.3;
+
+        // ambience: parallel reverb
+        const conv = ctx.createConvolver();
+        conv.buffer = makeImpulse(3.0, 2.4);
+        const dry = ctx.createGain(); dry.gain.value = 0.82;
+        const wet = ctx.createGain(); wet.gain.value = 0.4;
+
+        // 8D effect: orbit the sound around the listener's head (HRTF binaural)
+        panner = ctx.createPanner();
+        panner.panningModel = 'HRTF';
+        panner.distanceModel = 'inverse';
+        panner.refDistance = 1; panner.maxDistance = 100; panner.rolloffFactor = 0.4;
+
+        master = ctx.createGain(); master.gain.value = 0;
+
+        src.connect(air); air.connect(comp);
+        comp.connect(dry); comp.connect(conv); conv.connect(wet);
+        dry.connect(panner); wet.connect(panner);
+        panner.connect(master); master.connect(ctx.destination);
+
+        started = true; return true;
+      }
+
+      function orbit() {
+        if (!orbiting) return;
+        const a = (performance.now() / 1000) * 0.45;   // ~14s per revolution
+        const R = 4.2;
+        if (panner.positionX) {
+          panner.positionX.value = Math.sin(a) * R;
+          panner.positionZ.value = Math.cos(a) * R;
+          panner.positionY.value = Math.sin(a * 0.5) * 1.2;
+        } else if (panner.setPosition) {
+          panner.setPosition(Math.sin(a) * R, Math.sin(a * 0.5) * 1.2, Math.cos(a) * R);
+        }
+        requestAnimationFrame(orbit);
+      }
+      function fade(to, sec) {
+        const now = ctx.currentTime;
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(master.gain.value, now);
+        master.gain.linearRampToValueAtTime(to, now + sec);
+      }
+      function play() {
+        if (!started && !build()) return;
+        if (ctx.state === 'suspended') ctx.resume();
+        const pr = audio.play(); if (pr && pr.catch) pr.catch(() => {});
+        orbiting = true; orbit();
+        fade(0.72, 2.2);
+        playing = true; btn.classList.add('playing');
+        btn.setAttribute('aria-pressed', 'true'); label.textContent = 'Sound on';
+        try { localStorage.setItem(KEY, 'on'); } catch (e) {}
+      }
+      function stop() {
+        if (started) fade(0, 1.0);
+        setTimeout(() => { if (!playing && audio) audio.pause(); orbiting = false; }, 1050);
+        playing = false; btn.classList.remove('playing');
+        btn.setAttribute('aria-pressed', 'false'); label.textContent = 'Sound off';
+        try { localStorage.setItem(KEY, 'off'); } catch (e) {}
+      }
+      btn.addEventListener('click', () => playing ? stop() : play());
+
+      // Restore an "on" preference on first interaction (autoplay needs a user gesture).
+      try {
+        if (localStorage.getItem(KEY) === 'on') {
+          const once = () => { play(); window.removeEventListener('pointerdown', once); };
+          window.addEventListener('pointerdown', once, { once: true });
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- ===== Ink reveal over the hero (carves a dark mask to reveal the code image) ===== -->
+  <script>
+    (function () {
+      const section = document.getElementById('top');
+      const canvas = document.getElementById('inkCanvas');
+      const heroImg = document.getElementById('heroImg');
+      if (!section || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const MASK = [7, 10, 18];          // matches the page ink so the hero looks solid until hovered
+      const BRUSH = 150, LIFE = 950, R0 = 12, RVARY = 0.45, STEP = 12, MAXST = 240, SEG = 36;
+      const WOB = [0.14, 0.08, 0.05], GIR = 0.2, GS = [0.96, 0.9, 0];
+
+      let W = 0, H = 0, stamps = [], running = false, last = null;
+
+      function fillMask() {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = `rgb(${MASK[0]},${MASK[1]},${MASK[2]})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+      function resize() {
+        const r = section.getBoundingClientRect();
+        W = r.width; H = r.height;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fillMask();
+      }
+      function carve(x, y, r, seed, alpha) {
+        const g = ctx.createRadialGradient(x, y, r * GIR, x, y, r);
+        g.addColorStop(0, `rgba(0,0,0,${GS[0] * alpha})`);
+        g.addColorStop(0.5, `rgba(0,0,0,${GS[1] * alpha})`);
+        g.addColorStop(1, `rgba(0,0,0,${GS[2] * alpha})`);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        for (let i = 0; i <= SEG; i++) {
+          const a = (i / SEG) * Math.PI * 2;
+          const wob = 0.78 + WOB[0] * Math.sin(a * 3 + seed) + WOB[1] * Math.sin(a * 5 + seed * 2.1) + WOB[2] * Math.sin(a * 7 + seed * 0.7);
+          const px = x + Math.cos(a) * r * wob, py = y + Math.sin(a) * r * wob;
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.closePath(); ctx.fill();
+      }
+      function add(x, y) {
+        if (stamps.length >= MAXST) stamps.shift();
+        stamps.push({ x, y, born: performance.now(), seed: Math.random() * Math.PI * 2, rmax: BRUSH * (1 - RVARY + Math.random() * RVARY) });
+      }
+      function along(x, y) {
+        if (!last) { add(x, y); }
+        else {
+          const dx = x - last.x, dy = y - last.y, dist = Math.hypot(dx, dy), steps = Math.max(1, Math.ceil(dist / STEP));
+          for (let i = 1; i <= steps; i++) add(last.x + dx * i / steps, last.y + dy * i / steps);
+        }
+        last = { x, y };
+      }
+      function loop() {
+        const now = performance.now();
+        fillMask();
+        ctx.globalCompositeOperation = 'destination-out';
+        for (let i = stamps.length - 1; i >= 0; i--) {
+          const t = (now - stamps[i].born) / LIFE;
+          if (t >= 1) { stamps.splice(i, 1); continue; }
+          const ease = 1 - Math.pow(1 - t, 3);
+          const r = R0 + (stamps[i].rmax - R0) * ease;
+          carve(stamps[i].x, stamps[i].y, r, stamps[i].seed, 1 - t * t);
+        }
+        if (stamps.length) requestAnimationFrame(loop); else running = false;
+      }
+      function start() { if (!running) { running = true; requestAnimationFrame(loop); } }
+      function pos(e) { const r = section.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+
+      if (!reduce) {
+        section.addEventListener('pointermove', (e) => { const p = pos(e); along(p.x, p.y); start(); }, { passive: true });
+        section.addEventListener('pointerleave', () => { last = null; });
+      }
+      let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 150); });
+      if (heroImg && !heroImg.complete) heroImg.addEventListener('load', resize, { once: true });
+      resize();
+    })();
+  </script>
+</body>
+</html>

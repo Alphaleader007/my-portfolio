@@ -1,0 +1,9 @@
+# Local dev + tooling — not needed in production
+serve.mjs
+shoot.py
+check.py
+CLAUDE.md
+temporary screenshots/
+
+# Keep the resume (with personal phone number) out of the public deploy
+*.pdf
